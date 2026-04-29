@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Job {
+  id            String   @id @default(uuid())
+  companyName   String
+  jobTitle      String
+  platform      String
+  jobUrl        String?
+  city          String?
+  salary        String?
+  jdText        String?
+  hrEmail       String?
+  matchScore    Int      @default(0)
+  status        String   @default("待分析")
+  analyzeResult String?
+  canApply      Boolean  @default(false)
+  rejectReasons String?
+  passReasons   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  applications  Application[]
+}
+
+model Application {
+  id           String   @id @default(uuid())
+  jobId        String
+  job          Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  matchScore   Int
+  appliedAt    DateTime @default(now())
+  status       String   @default("pending")
+  failureReason String?
+  hasReply     Boolean  @default(false)
+  replySummary String?
+  emailSentAt  DateTime?
+  replyAt      DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AutoApplyRule {
+  id                  String   @id @default(uuid())
+  autoApplyEnabled    Boolean  @default(false)
+  dailyMaxApply       Int      @default(10)
+  platformMaxApply    Int      @default(5)
+  minMatchScore       Int      @default(75)
+  allowCities         String?
+  allowKeywords       String?
+  blockKeywords       String?
+  blockCompanies      String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model EmailNotification {
+  id            String   @id @default(uuid())
+  type          String
+  from          String
+  to            String
+  subject       String
+  content       String
+  relatedJobId  String?
+  sentAt        DateTime @default(now())
+  createdAt     DateTime @default(now())
+}
+
+model UserProfile {
+  id              String   @id @default(uuid())
+  email           String
+  passwordHash    String?
+  resumePath      String?
+  portfolioUrl    String?
+  githubUrl       String?
+  greetingMessage String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
